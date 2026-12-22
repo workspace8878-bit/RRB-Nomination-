@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#003366" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>RRB Nomination Builder Mobile v1.3</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <img src="./icon-192.png" alt="RRB" class="header-icon" />
+      <div>
+        <h1>RRB Nomination Builder</h1>
+        <p class="subtitle">Mobile v1.3 &bull; 100% On-Device &bull; B&amp;W Print PDFs</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btnInstall" class="pill-btn hidden" title="Install app">Install</button>
+      <span id="offlineBadge" class="status-dot" title="Status">Ready</span>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- Toast / Status Banner -->
+    <div id="statusBar" class="status-banner info">
+      Ready &mdash; upload TVC / PGT / MDU files or load an existing Combined Excel.
+    </div>
+
+    <!-- TAB 1: BUILD (FILES) -->
+    <section id="tabBuild" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">1. Division Nominations</div>
+        <p class="card-hint">Excel (.xlsx/.xls), Word (.docx), or selectable-text PDF. RO &amp; S&amp;T/Server Room sheets are auto-fetched.</p>
+
+        <div class="upload-row">
+          <label class="btn btn-tvc upload-label">
+            <span>Upload TVC Nominations</span>
+            <input type="file" id="inputNomTVC" accept=".xlsx,.xls,.docx,.pdf" multiple hidden />
+          </label>
+          <button class="btn-clear" data-clear-nom="TVC">Clear</button>
+        </div>
+        <div id="listNomTVC" class="file-list empty">No file selected</div>
+
+        <div class="upload-row">
+          <label class="btn btn-pgt upload-label">
+            <span>Upload PGT / CLT Nominations</span>
+            <input type="file" id="inputNomPGT" accept=".xlsx,.xls,.docx,.pdf" multiple hidden />
+          </label>
+          <button class="btn-clear" data-clear-nom="PGT">Clear</button>
+        </div>
+        <div id="listNomPGT" class="file-list empty">No file selected</div>
+
+        <div class="upload-row">
+          <label class="btn btn-mdu upload-label">
+            <span>Upload MDU Nominations</span>
+            <input type="file" id="inputNomMDU" accept=".xlsx,.xls,.docx,.pdf" multiple hidden />
+          </label>
+          <button class="btn-clear" data-clear-nom="MDU">Clear</button>
+        </div>
+        <div id="listNomMDU" class="file-list empty">No file selected</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">2. Candidate Scheduling Report</div>
+        <p class="card-hint">Optional .xlsx report to auto-fill S1, S2, S3 candidate counts.</p>
+        <div class="upload-row">
+          <label class="btn btn-teal upload-label">
+            <span>Browse Schedule Excel</span>
+            <input type="file" id="inputSchedule" accept=".xlsx,.xls" hidden />
+          </label>
+          <button class="btn-clear" id="btnClearSchedule">Clear</button>
+        </div>
+        <div id="listSchedule" class="file-list empty">No schedule file selected (optional)</div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="chkFilterSched" checked />
+          <span>Only Scheduled Dates (+ Mock Test day)</span>
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="card-title">3. Exam Title &amp; Combine</div>
+        <label class="field-label" for="examTitleInput">Exam Title / CEN</label>
+        <input type="text" id="examTitleInput" class="text-input" value="CEN 06/2026" placeholder="e.g., CEN 06/2026" />
+        <button id="btnCombine" class="btn btn-primary btn-block mt-12">
+          Combine All Divisions &amp; Apply Corrigenda
+        </button>
+        <p class="card-hint mt-8">If you also want to apply corrigenda before combining, add them in the <strong>Patch</strong> tab first.</p>
+      </div>
+    </section>
+
+    <!-- TAB 2: PATCH (MID-EXAM CORRIGENDA) -->
+    <section id="tabPatch" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Load Existing Combined Excel (Mid-Exam)</div>
+        <p class="card-hint">Loads <code>Master_State</code> so prior bold highlights and all dates remain intact.</p>
+        <label class="btn btn-blue upload-label btn-block">
+          <span>Load Combined_*.xlsx</span>
+          <input type="file" id="inputCombinedExcel" accept=".xlsx,.xls" hidden />
+        </label>
+        <div id="loadedSummary" class="meta-box hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Upload Division Corrigenda</div>
+        <p class="card-hint">Word (.docx), selectable-text PDF, or Excel (.xlsx). Supports multi-date letters, RO city scopes (Trivandrum &amp; MDU), and highlights changed persons in <strong>BOLD</strong>.</p>
+
+        <div class="upload-row">
+          <label class="btn btn-corr1 upload-label">
+            <span>Upload TVC Corrigendum</span>
+            <input type="file" id="inputCorrTVC" accept=".docx,.pdf,.xlsx,.xls" multiple hidden />
+          </label>
+          <button class="btn-clear" data-clear-corr="TVC">Clear</button>
+        </div>
+        <div id="listCorrTVC" class="file-list empty">No corrigendum selected</div>
+
+        <div class="upload-row">
+          <label class="btn btn-corr2 upload-label">
+            <span>Upload PGT Corrigendum</span>
+            <input type="file" id="inputCorrPGT" accept=".docx,.pdf,.xlsx,.xls" multiple hidden />
+          </label>
+          <button class="btn-clear" data-clear-corr="PGT">Clear</button>
+        </div>
+        <div id="listCorrPGT" class="file-list empty">No corrigendum selected</div>
+
+        <div class="upload-row">
+          <label class="btn btn-corr3 upload-label">
+            <span>Upload MDU Corrigendum</span>
+            <input type="file" id="inputCorrMDU" accept=".docx,.pdf,.xlsx,.xls" multiple hidden />
+          </label>
+          <button class="btn-clear" data-clear-corr="MDU">Clear</button>
+        </div>
+        <div id="listCorrMDU" class="file-list empty">No corrigendum selected</div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="chkAutoExport" checked />
+          <span>Auto-download affected dates' PDFs + updated Excel (ZIP)</span>
+        </label>
+
+        <button id="btnApplyCorr" class="btn btn-orange btn-block mt-12">
+          Apply New Corrigendum Only
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Corrigendum Log (<span id="corrLogCount">0</span>)</div>
+        <div id="corrLogContainer" class="log-list">
+          <p class="empty-msg">No corrigenda applied yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VIEW (MOBILE PREVIEW & QUICK CALL) -->
+    <section id="tabView" class="tab-panel">
+      <div class="card sticky-filter">
+        <label class="field-label" for="viewDateSelect">Particular Day Only</label>
+        <select id="viewDateSelect" class="select-input"></select>
+        <input type="search" id="searchInput" class="text-input mt-8" placeholder="Search centre, code, city, officer, or phone..." />
+        <div id="dayStats" class="stats-row mt-8"></div>
+      </div>
+      <div id="cardsContainer" class="cards-list">
+        <div class="card empty-state">
+          <p>No schedule loaded yet.</p>
+          <p class="card-hint">Go to <strong>Files</strong> to combine divisions, or <strong>Patch</strong> to load an existing <code>Combined_*.xlsx</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EXPORT -->
+    <section id="tabExport" class="tab-panel">
+      <div class="card">
+        <div class="card-title">Single Day PDFs (Black &amp; White, A4 Landscape)</div>
+        <p class="card-hint">Changed personnel print in <strong>bold</strong>. Unshaded crisp black borders for office printouts.</p>
+        <label class="field-label" for="exportDateSelect">Particular Day Only</label>
+        <select id="exportDateSelect" class="select-input"></select>
+
+        <div class="btn-grid-2 mt-12">
+          <button id="btnExportAS" class="btn btn-amber">AS Model PDF</button>
+          <button id="btnExportFull" class="btn btn-red">Full Model PDF</button>
+        </div>
+        <div class="btn-grid-2 mt-8">
+          <button id="btnShareAS" class="btn btn-outline">Share AS PDF</button>
+          <button id="btnShareFull" class="btn btn-outline">Share Full PDF</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">All Dates &amp; Master Excel</div>
+        <p class="card-hint">Downloads every date's AS &amp; Full PDFs plus <code>Combined_*.xlsx</code> (with all date tabs, <code>Corrigendum_Log</code>, and <code>Master_State</code> preserved).</p>
+        <button id="btnExportAllZip" class="btn btn-primary btn-block">
+          Download ALL Dates PDFs + Excel (ZIP)
+        </button>
+        <button id="btnExportExcelOnly" class="btn btn-teal btn-block mt-8">
+          Download Combined Excel Only (.xlsx)
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Saved Phone Data &amp; Privacy</div>
+        <p class="card-hint">All parsing and PDF generation runs <strong>locally inside your phone browser</strong>. Your Excel, Word, and PDF files are never uploaded to any server. Current schedule is auto-saved on device for offline access.</p>
+        <div id="storageInfo" class="meta-box">No schedule saved on device.</div>
+        <button id="btnClearSaved" class="btn btn-danger-outline btn-block mt-8">
+          Clear Saved Schedule Data
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Loading Overlay -->
+  <div id="loader" class="loader-overlay hidden">
+    <div class="loader-box">
+      <div class="spinner"></div>
+      <div id="loaderText">Processing files locally...</div>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div id="modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3 id="modalTitle">Notice</h3>
+      <pre id="modalBody"></pre>
+      <button id="modalClose" class="btn btn-primary btn-block">OK</button>
+    </div>
+  </div>
+
+  <!-- Bottom Mobile Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tabBuild">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      <span>Files</span>
+    </button>
+    <button class="nav-btn" data-tab="tabPatch">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Patch</span>
+    </button>
+    <button class="nav-btn" data-tab="tabView">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+      <span>View</span>
+    </button>
+    <button class="nav-btn" data-tab="tabExport">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Export</span>
+    </button>
+  </nav>
+
+  <!-- Client-side document libraries (cached offline by sw.js after first load) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
